@@ -1,0 +1,13 @@
+.env
+.venv
+venv
+.idea/
+*.py[cod]
+__pycache__/
+.pytest_cache/
+*.log
+logs
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
