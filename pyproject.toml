@@ -1,0 +1,38 @@
+[tool.black]
+# https://pypi.org/project/black/
+line-length = 120
+target-version = ['py312']
+
+[tool.isort]
+# https://pycqa.github.io/isort/docs/configuration/options.html
+indent = 4
+line_length = 120
+multi_line_output = 3
+use_parentheses = true
+combine_as_imports = true
+include_trailing_comma = true
+
+[tool.flake8]
+# https://flake8.pycqa.org/en/latest/index.html
+# https://pypi.org/project/Flake8-pyproject/
+max-line-length = 120
+
+
+[tool.pylint.format]
+max-args = 10
+max-line-length = 120
+disable = [
+    "C0114", # (missing-module-docstring)
+    "C0115", # (missing-class-docstring)
+    "C0116", # (missing-function-docstring)
+    "E1136", # (unsubscriptable-object)
+    "R0903", # (too-few-public-methods)
+]
+
+[tool.pytest.ini_options]
+# https://docs.pytest.org/en/stable/reference/reference.html#ini-options-ref
+testpaths = ["tests"]
+# Without this only "python -m pytest" works: a bare "pytest" (CI, IDE run configs,
+# pre-commit) does not put the project root on sys.path, so "import app" fails.
+pythonpath = ["."]
+asyncio_mode = "auto"
