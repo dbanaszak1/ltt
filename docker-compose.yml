@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ltt_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      TZ: Europe/Warsaw
+      PGTZ: Europe/Warsaw
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ltt:
+    build:
+      context: .
+      args:
+        INSTALL_DEV: "true"
+    container_name: ltt
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RUN_MIGRATIONS: "1"
+    volumes:
+      - ./:/app
+    ports:
+      # only for "npm run dev" and the API docs, the browser goes through the frontend
+      - "127.0.0.1:${BACKEND_PORT}:${SERVICE_PORT}"
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port ${SERVICE_PORT}
+      --reload
+      --reload-dir /app/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./app_frontend
+    container_name: ltt_frontend
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT}:2048"
+    environment:
+      BACKEND_URL: http://ltt:${SERVICE_PORT}
+    depends_on:
+      - ltt
+
+volumes:
+  postgres_data:
